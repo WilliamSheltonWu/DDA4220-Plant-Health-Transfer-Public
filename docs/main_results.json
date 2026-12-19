@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-17",
+  "source": "Aggregate results supplied and confirmed by the project maintainer.",
+  "units": "percent",
+  "species": {
+    "dataset": "Pl@ntNet-300K test",
+    "top1": 82.05,
+    "top5": 96.79,
+    "macro_f1": 43.72
+  },
+  "methods": [
+    {
+      "method": "ResNet-50",
+      "species_adaptation": true,
+      "training": "CNN",
+      "flat_f1": 58.7,
+      "flat_f1_sd": null,
+      "gated_f1": 58.38,
+      "fpr": 9.11,
+      "fnr": 7.87,
+      "disease_accuracy": 62.13
+    },
+    {
+      "method": "Direct Mean",
+      "species_adaptation": false,
+      "training": "Basic",
+      "flat_f1": 62.36,
+      "flat_f1_sd": 0.84,
+      "gated_f1": 62.58,
+      "fpr": 8.85,
+      "fnr": 7.48,
+      "disease_accuracy": 65.56
+    },
+    {
+      "method": "Adapted Mean",
+      "species_adaptation": true,
+      "training": "Basic",
+      "flat_f1": 67.49,
+      "flat_f1_sd": 0.62,
+      "gated_f1": 67.77,
+      "fpr": 7.51,
+      "fnr": 5.26,
+      "disease_accuracy": 70.28
+    },
+    {
+      "method": "No Species",
+      "species_adaptation": false,
+      "training": "Enhanced",
+      "flat_f1": 63.74,
+      "flat_f1_sd": 0.71,
+      "gated_f1": 63.51,
+      "fpr": 8.12,
+      "fnr": 7.7,
+      "disease_accuracy": 66.9
+    },
+    {
+      "method": "Full",
+      "species_adaptation": true,
+      "training": "Enhanced",
+      "flat_f1": 68.62,
+      "flat_f1_sd": 0.39,
+      "gated_f1": 68.37,
+      "fpr": 6.34,
+      "fnr": 6.56,
+      "disease_accuracy": 70.52
+    }
+  ]
+}

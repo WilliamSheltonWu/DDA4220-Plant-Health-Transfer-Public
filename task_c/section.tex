@@ -1,0 +1,28 @@
+% For integration: graphicx, amsmath, amssymb and booktabs. Keep figures/ next to the main .tex file.
+\subsection{Global--Local Fusion and Occlusion Analysis}
+\label{sec:global-local}
+
+Does learned pooling improve on a uniform patch average? Figure~\ref{fig:c-arch} compares three disease heads. Each trains alongside rank-8 query and value adapters ($\alpha=16$) in all 12 blocks of the same frozen, species-adapted encoder.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\linewidth]{figures/architecture.pdf}
+  \caption{Fusion paths and trainable parameter counts, including 147,456 LoRA parameters per model. Evaluation sums the probabilities of the 30 healthy labels.}
+  \label{fig:c-arch}
+\end{figure}
+
+\paragraph{Feature fusion.}
+Let $g\in\mathbb{R}^{384}$ be the CLS token and $p_i$ one of 256 patch tokens.
+Global only classifies $g$. Mean local concatenates $g$ with the uniform average of the raw tokens. Full first reshapes the tokens into a $16\times16$ grid $P$ and applies a depthwise convolution. The global token then conditions the score of each updated token,
+\[
+ h_i=\operatorname{LN}\!\left(p_i+\operatorname{GELU}(\operatorname{DWConv}_{3\times3}(P)_i)\right),
+ \quad e_i=v^\top\tanh(W_p h_i+W_g g),
+ \quad a_i=\frac{\exp e_i}{\sum_j\exp e_j}.
+\]
+Full concatenates $g$ with $\sum_i a_i h_i$. Each attention projection has width 128. Mean local widens the classifier, adding 34,176 parameters over Global only. Full keeps that width and adds 103,040 parameters for neighborhood processing and attention together. A gain over Mean local would therefore leave the separate contribution of attention unresolved.
+
+\paragraph{Paired evaluation.}
+PlantWild provides 12,407 training, 1,725 validation and 3,519 test images. Runs are paired by seed (0, 1, 2) with a common base, host/status sampler, hierarchical loss weight and 20-epoch budget. Validation flat macro-F1 selects the checkpoint and binary macro-F1 sets its health threshold. For each contrast we use the mean and sample standard deviation of the three paired differences in flat macro-F1. Threshold-based macro-F1 is a separate outcome.
+
+\paragraph{Occlusion design.}
+Using sampling seed 0, we alternated health status and rotated through classes before inspecting predictions. The 100 images include 50 healthy and 50 diseased examples from 33 hosts, covering 51 of 60 evaluation classes. Each Full model retains its own original threshold-based target. We mask the 26 highest-weight patches with the normalization mean and compare the drop in target probability with the mean drop for ten equal-area random masks. Positive differences indicate greater sensitivity to high-weight regions. Shuffling weights on the intact image provides a separate check. All three models share the same 100 images. Without lesion annotations, sensitivity cannot establish localization accuracy.

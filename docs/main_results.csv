@@ -1,0 +1,6 @@
+method,species_adaptation,training,flat_f1,flat_f1_sd,gated_f1,fpr,fnr,disease_accuracy
+ResNet-50,True,CNN,58.7,,58.38,9.11,7.87,62.13
+Direct Mean,False,Basic,62.36,0.84,62.58,8.85,7.48,65.56
+Adapted Mean,True,Basic,67.49,0.62,67.77,7.51,5.26,70.28
+No Species,False,Enhanced,63.74,0.71,63.51,8.12,7.7,66.9
+Full,True,Enhanced,68.62,0.39,68.37,6.34,6.56,70.52

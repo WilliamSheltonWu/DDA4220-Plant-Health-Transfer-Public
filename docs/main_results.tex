@@ -1,0 +1,73 @@
+% Requires booktabs, graphicx and amsmath.
+% Aggregate results confirmed by the project maintainer, 2026-12-17.
+\subsection{Main Results}
+
+\paragraph{Species Recognition.}
+物种预适配后，DINOv2 在 Pl@ntNet-300K 测试集上取得了
+82.05\% 的 Top-1 准确率、96.79\% 的 Top-5 准确率和
+43.72\% 的 Macro-F1。前两项指标按图片统计，Macro-F1 则赋予每个物种相同的权重。
+
+\paragraph{Disease Recognition.}
+表~\ref{tab:main_results}比较两种初始化方式与两套训练方案。
+直接训练组使用通用 DINOv2 权重，预适配组使用合并物种 LoRA 后的权重。
+两组均在 PlantWild 上训练新的病害 LoRA 和分类头，预测时均保留全部候选病种。
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.17}
+\setlength{\tabcolsep}{5pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l|cc|cc|cc|c}
+\toprule
+& \multicolumn{2}{c|}{Setting}
+& \multicolumn{2}{c|}{Overall Performance}
+& \multicolumn{2}{c|}{Health Detection}
+& Disease Classification \\
+\cmidrule(lr){2-3}
+\cmidrule(lr){4-5}
+\cmidrule(lr){6-7}
+\cmidrule(lr){8-8}
+Method & Species Adapt. & Training
+& Flat F1 $\uparrow$ & Gated F1 $\uparrow$
+& FPR $\downarrow$ & FNR $\downarrow$ & Disease Acc. $\uparrow$ \\
+\midrule
+ResNet-50 & Yes & CNN & 58.70 & 58.38 & 9.11 & 7.87 & 62.13 \\
+\midrule
+Direct Mean & No & Basic & $62.36\pm0.84$ & 62.58 & 8.85 & 7.48 & 65.56 \\
+Adapted Mean & Yes & Basic & $67.49\pm0.62$ & 67.77 & 7.51 & \textbf{5.26} & 70.28 \\
+\midrule
+No Species & No & Enhanced & $63.74\pm0.71$ & 63.51 & 8.12 & 7.70 & 66.90 \\
+\textbf{Full} & Yes & Enhanced & $\mathbf{68.62\pm0.39}$ & \textbf{68.37} & \textbf{6.34} & 6.56 & \textbf{70.52} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Species Adapt. indicates species pre-adaptation on Pl@ntNet-300K.
+Basic concatenates CLS and mean-pooled patch features, with merged cross-entropy,
+random sampling, and disease LoRA LR $2\times10^{-5}$.
+Enhanced uses CLS-guided local fusion, hierarchical loss,
+host/status-balanced sampling, and disease LoRA LR $10^{-4}$.
+ResNet-50 uses its species-pretrained CNN base and full fine-tuning.
+Flat and Gated F1 denote 60-class Macro-F1 under flat and health-threshold decoding.
+Disease Acc. is measured on all diseased images, including missed detections.
+All scores are percentages; supplied standard deviations accompany Flat F1.
+Bold indicates the best displayed value per metric.}
+\label{tab:main_results}
+\end{table}
+
+\paragraph{Effect of Species Adaptation.}
+在 Basic 方案下，Direct Mean 与 Adapted Mean 的 Flat Macro-F1
+分别为 62.36\% 和 67.49\%，物种预适配带来 5.13 个百分点的提高。
+在 Enhanced 方案下，No Species 与 Full 的得分分别为
+63.74\% 和 68.62\%，提高 4.88 个百分点。
+在本次汇总的两种训练设置中，预适配组均取得更高的下游分类得分。
+由于物种预测没有参与病种筛选，这些差异对应模型权重迁移条件下的比较。
+
+\paragraph{Effect of Disease-Specific Training.}
+固定物种预适配权重后，从 Basic 切换到 Enhanced，
+Flat Macro-F1 由 67.49\% 提高至 68.62\%，Gated Macro-F1
+由 67.77\% 提高至 68.37\%，分别增加 1.13 和 0.60 个百分点。
+在各自的验证阈值下，健康图误报率由 7.51\% 降至 6.34\%，
+患病图漏诊率由 5.26\% 升至 6.56\%；
+全部患病图的病种准确率由 70.28\% 提高至 70.52\%。
+两套方案同时改变了特征融合、损失、采样与病害 LoRA 学习率，
+因此该比较反映组合方案的差异，不能将增益单独归因于局部注意力。
